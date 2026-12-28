@@ -8,6 +8,10 @@ See all the supported VMs: [VMActions.org](https://vmactions.org)
 
 Powered by [AnyVM.org](https://anyvm.org)
 
+**VM Actions video tour (1:20)** &middot; [Watch on vmactions.org](https://vmactions.org/#video)
+
+https://github.com/user-attachments/assets/5a8c136d-ce30-4c16-bda7-f5084acc03b2
+
 ## :robot: AI Ready
 
 > [!TIP]
@@ -101,7 +105,7 @@ The `prepare` and `run` scripts are always executed with `sh` in the VM, whateve
 
 ## 2. Share code
 
-The code is shared from the host to the VM via `rsync` by default, you can choose to use `sshfs` or `nfs` or `scp` to share code instead.
+The code is shared from the host to the VM via the first sync method listed for your release and architecture in the table above (`rsync` for most of them), you can choose to use `sshfs` or `nfs` or `scp` to share code instead.
 
 
 ```yaml
@@ -142,6 +146,9 @@ When using a copy based sync method (`rsync`, `scp`, `tar` or `9p`), you can def
 
 
 ```
+
+
+With `sync: nfs` the workspace is a mount of the runner's directory, and every user in the VM, root included, is mapped to the runner's user on the host (GNU Hurd excepted). So `chown` / `chgrp` on files in the workspace fail with `Operation not permitted`, and so does `tar -x` as root on an archive that stores another owner (e.g. `uid 0`), because it tries to restore that owner. Use a copy based method (`rsync`, `scp` or `tar`), which puts the files on the VM's own disk, or extract with `tar --no-same-owner`.
 
 
 {{VM_SYNC_COMMENTS}}
@@ -409,6 +416,23 @@ You will be asked to input the username and password when you access the VNC lin
 
 
 See more: [debug on error](https://github.com/vmactions/.github/wiki/debug%E2%80%90on%E2%80%90error)
+
+
+## 12. DNS servers
+
+The VM uses the DNS server of the host runner by default. You can use the `dns-server` option to use other servers, one IPv4 address per line:
+
+```yaml
+...
+    - name: Test
+      id: test
+      uses: {{GITHUB_REPOSITORY}}@{{LATEST_MAJOR}}
+      with:
+        dns-server: |
+          1.1.1.1
+          8.8.8.8
+...
+```
 
 
 
